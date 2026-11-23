@@ -1,5 +1,49 @@
 {
   "providers": {
+    "orcarouter": {
+      "baseUrl": "https://api.orcarouter.ai/v1",
+      "api": "openai-completions",
+      "apiKey": "$ORCAROUTER_API_KEY",
+      "models": [
+        {
+          "id": "orca/orcacyber-zero-1.5",
+          "name": "OrcaCyber Zero 1.5",
+          "input": ["text"],
+          "contextWindow": 128000,
+          "maxTokens": 16384,
+          "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 }
+        }
+      ]
+    },
+    "ollama": {
+      "baseUrl": "http://localhost:11434/v1",
+      "api": "openai-completions",
+      "apiKey": "ollama",
+      "compat": {
+        "supportsDeveloperRole": false,
+        "supportsReasoningEffort": false,
+        "maxTokensField": "max_tokens"
+      },
+      "models": [
+        {
+          "id": "qwen3.8:latest",
+          "name": "Qwen3.8 27B (Ollama)",
+          "reasoning": true,
+          "input": ["text"],
+          "contextWindow": 40960,
+          "maxTokens": 8192,
+          "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 }
+        },
+        {
+          "id": "inkling-2-mini:latest",
+          "name": "Inkling 2 Mini (Ollama)",
+          "input": ["text"],
+          "contextWindow": 40960,
+          "maxTokens": 8192,
+          "cost": { "input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0 }
+        }
+      ]
+    },
     "lmstudio": {
       "baseUrl": "http://localhost:1234/v1",
       "api": "openai-completions",
