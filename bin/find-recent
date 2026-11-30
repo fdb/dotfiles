@@ -1,0 +1,173 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = []
+# ///
+"""Find files modified recently and identify their type from their first bytes.
+
+Examples:
+  find-recent                                  # ~/Library, last 30 minutes
+  find-recent --since 2h --type otf ttf woff2  # fonts changed in the last 2 hours
+  find-recent /Library ~/Library --since "2026-11-30 10:40" --min-size 20k
+  find-recent --since 1d --exclude Caches Cookies --all-types
+"""
+
+import argparse
+import os
+import re
+import sys
+from datetime import datetime, timedelta
+from pathlib import Path
+
+# (type, offset, magic bytes). Checked in order; the first match wins.
+MAGIC: list[tuple[str, int, bytes]] = [
+    ("otf", 0, b"OTTO"),
+    ("ttf", 0, b"\x00\x01\x00\x00"),
+    ("ttf", 0, b"true"),
+    ("ttc", 0, b"ttcf"),
+    ("woff", 0, b"wOFF"),
+    ("woff2", 0, b"wOF2"),
+    ("pdf", 0, b"%PDF"),
+    ("png", 0, b"\x89PNG\r\n\x1a\n"),
+    ("jpeg", 0, b"\xff\xd8\xff"),
+    ("gif", 0, b"GIF8"),
+    ("tiff", 0, b"II*\x00"),
+    ("tiff", 0, b"MM\x00*"),
+    ("psd", 0, b"8BPS"),
+    ("webp", 8, b"WEBP"),
+    ("wav", 8, b"WAVE"),
+    ("heic", 4, b"ftypheic"),
+    ("mp4", 4, b"ftyp"),
+    ("zip", 0, b"PK\x03\x04"),
+    ("gzip", 0, b"\x1f\x8b"),
+    ("xz", 0, b"\xfd7zXZ\x00"),
+    ("zstd", 0, b"\x28\xb5\x2f\xfd"),
+    ("xar", 0, b"xar!"),
+    ("sqlite", 0, b"SQLite format 3\x00"),
+    ("bplist", 0, b"bplist00"),
+    ("macho", 0, b"\xcf\xfa\xed\xfe"),
+    ("macho", 0, b"\xca\xfe\xba\xbe"),  # universal binary (also Java .class)
+    ("xml", 0, b"<?xml"),
+]
+HEADER_LEN = 32
+
+
+def detect(path: Path) -> str:
+    try:
+        with path.open("rb") as f:
+            head = f.read(HEADER_LEN)
+    except OSError:
+        return "unreadable"
+    if not head:
+        return "empty"
+    for kind, offset, magic in MAGIC:
+        if head[offset : offset + len(magic)] == magic:
+            return kind
+    try:
+        head.decode("utf-8")
+    except UnicodeDecodeError:
+        # A multi-byte character cut off at the end of the header is still text.
+        try:
+            head[:-3].decode("utf-8")
+        except UnicodeDecodeError:
+            return "data"
+    stripped = head.lstrip()
+    if stripped[:1] in (b"{", b"["):
+        return "json"
+    return "text"
+
+
+def parse_since(value: str) -> datetime:
+    m = re.fullmatch(r"(\d+(?:\.\d+)?)([smhd])", value)
+    if m:
+        unit = {"s": "seconds", "m": "minutes", "h": "hours", "d": "days"}[m[2]]
+        return datetime.now() - timedelta(**{unit: float(m[1])})
+    try:
+        return datetime.fromisoformat(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"use e.g. 30m, 2h, 1d or '2026-11-30 10:40', got {value!r}")
+
+
+def parse_size(value: str) -> int:
+    m = re.fullmatch(r"(\d+)([kmg]?)", value.lower())
+    if not m:
+        raise argparse.ArgumentTypeError(f"use e.g. 500, 20k, 5m, got {value!r}")
+    return int(m[1]) * {"": 1, "k": 1024, "m": 1024**2, "g": 1024**3}[m[2]]
+
+
+def human(n: int) -> str:
+    for unit in ("B", "K", "M", "G"):
+        if n < 1024 or unit == "G":
+            return f"{n:.0f}{unit}" if unit == "B" else f"{n:.1f}{unit}"
+        n /= 1024
+    return str(n)
+
+
+def walk(root: str, cutoff: float, min_size: int, exclude: list[str]):
+    """Yield (mtime, size, path) for regular files under root, with one stat per file."""
+    stack = [root]
+    while stack:
+        try:
+            it = os.scandir(stack.pop())
+        except OSError:
+            continue
+        with it:
+            while True:
+                try:
+                    entry = next(it)
+                except StopIteration:
+                    break
+                except OSError:  # e.g. a cloud-backed folder going stale mid-listing
+                    break
+                if exclude and any(s in entry.path for s in exclude):
+                    continue
+                try:
+                    if entry.is_dir(follow_symlinks=False):
+                        stack.append(entry.path)
+                        continue
+                    if not entry.is_file(follow_symlinks=False):
+                        continue
+                    st = entry.stat(follow_symlinks=False)
+                except OSError:
+                    continue
+                if st.st_mtime >= cutoff and st.st_size >= min_size:
+                    yield st.st_mtime, st.st_size, entry.path
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("roots", nargs="*", type=Path, default=[Path.home() / "Library"])
+    p.add_argument("--since", type=parse_since, default=parse_since("30m"), help="age (30m, 2h, 1d) or timestamp")
+    p.add_argument("--min-size", type=parse_size, default=0, help="e.g. 20k")
+    p.add_argument("--type", nargs="+", metavar="T", help=f"only these types: {sorted({k for k, _, _ in MAGIC})}")
+    p.add_argument("--exclude", nargs="+", default=[], metavar="S", help="skip paths containing any of these strings")
+    p.add_argument("--all-types", action="store_true", help="also show text, json, data and empty files")
+    p.add_argument(
+        "--include-cloud",
+        action="store_true",
+        help="also scan CloudStorage and iCloud folders (reading headers may download placeholder files)",
+    )
+    args = p.parse_args()
+    if not args.include_cloud:
+        args.exclude += ["/Library/CloudStorage/", "/Library/Mobile Documents/"]
+
+    cutoff = args.since.timestamp()
+    wanted = set(args.type) if args.type else None
+    hits = []
+    for root in args.roots:
+        for mtime, size, path in walk(str(root), cutoff, args.min_size, args.exclude):
+            kind = detect(Path(path))
+            if wanted is not None:
+                if kind not in wanted:
+                    continue
+            elif not args.all_types and kind in ("text", "json", "data", "empty"):
+                continue
+            hits.append((mtime, size, kind, path))
+
+    for mtime, size, kind, path in sorted(hits):
+        print(f"{datetime.fromtimestamp(mtime):%Y-%m-%d %H:%M:%S}  {human(size):>7}  {kind:<8}  {path}")
+    print(f"{len(hits)} files", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    main()
