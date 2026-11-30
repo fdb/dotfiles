@@ -70,6 +70,4 @@ if [ -f "${HOME}/.ghcup/env" ]; then
     source "${HOME}/.ghcup/env"
 fi
 
-# Source common shell configuration last: it loads nvm, whose node must sit
-# in front of Homebrew/system node on PATH. The lines above prepend to PATH.
 source ~/dotfiles/shell_common

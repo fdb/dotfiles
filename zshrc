@@ -44,6 +44,4 @@ export GSETTINGS_SCHEMA_DIR=/opt/homebrew/share/glib-2.0/schemas
 # Added by Antigravity IDE
 export PATH="/Users/fdb/.antigravity-ide/antigravity-ide/bin:$PATH"
 
-# Source common shell configuration last: it loads nvm, whose node must sit
-# in front of Homebrew/system node on PATH. The lines above prepend to PATH.
 source ~/dotfiles/shell_common
