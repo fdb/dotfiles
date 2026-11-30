@@ -66,7 +66,7 @@ Fan out subagents and ultracode.
 Rules for what you fill in:
 
 - Bake the bar in as a concrete, fetchable thing. URL, product name, repo, title.
-- Add a budget or cost ceiling line **only if the user named one**. No default cap.
+- Add the budget or cost ceiling the user named. If they named none and the run will go unattended, ask for one together with the bar in step 2.
 - Add tool names only if the goal needs them (image or video generation, a browser, a deploy target).
 - Everything else stays out. No architecture, no file layout, no decomposition, no round count, no stack choice unless the user demanded it. The agent decides those, and it decides better than a spec written before the work started.
 

@@ -13,7 +13,7 @@ Use these conventions when starting new projects or scaffolding code.
 Platform:     Cloudflare Pages + Workers
 Backend:      Hono (SSR with JSX)
 Database:     Cloudflare D1 (SQLite)
-Admin UI:     React 18 + Vite (builds to static/admin)
+Admin UI:     React + Vite (builds to static/admin)
 State:        Zustand (local UI) + TanStack Query (server)
 Styling:      Vanilla CSS with variables, light/dark mode
 Testing:      Playwright (E2E), Vitest (unit)
@@ -308,28 +308,10 @@ Prettier with defaults. Run `npm run format` before committing.
 
 ## Key Dependencies
 
-```json
-{
-  "dependencies": {
-    "@tanstack/react-query": "^5.x",
-    "hono": "^4.x",
-    "react": "^18.x",
-    "react-dom": "^18.x",
-    "zustand": "^4.x",
-    "lucide-react": "^0.5x"
-  },
-  "devDependencies": {
-    "@cloudflare/workers-types": "^4.x",
-    "@playwright/test": "^1.x",
-    "@vitejs/plugin-react": "^4.x",
-    "typescript": "^5.x",
-    "vite": "^6.x",
-    "vitest": "^4.x",
-    "wrangler": "^4.x",
-    "prettier": "^3.x"
-  }
-}
-```
+Use the current major of each, checked on the registry when scaffolding:
+
+- dependencies: `@tanstack/react-query`, `hono`, `react`, `react-dom`, `zustand`, `lucide-react`
+- devDependencies: `@cloudflare/workers-types`, `@playwright/test`, `@vitejs/plugin-react`, `typescript`, `vite`, `vitest`, `wrangler`, `prettier`
 
 ## Scaffolding a New Project
 

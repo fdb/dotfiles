@@ -23,7 +23,7 @@ These all happened on a real project, some of them more than once.
 
 **Reporting a check that you did only in part.** If you say that the silkscreen shows the right revision, you must have rendered both sides of the board and read them. In every report, say what you checked, what you did not check, and why. An area that nobody checked has not passed.
 
-**Judging geometry.** You are weak at spatial reasoning. Write placement as explicit coordinates in code, and base it on the block plan that the user gives you. Leave routing to a router and to DRC. Do not judge the quality of a layout from a picture. Measure distances and loop areas in the board file and compare them with the layout figure in the datasheet.
+**Judging geometry.** A layout that looks right in a picture can still be wrong by millimetres. Write placement as explicit coordinates in code, and base it on the block plan that the user gives you. Leave routing to a router and to DRC. Do not judge the quality of a layout from a picture. Measure distances and loop areas in the board file and compare them with the layout figure in the datasheet.
 
 The user knows things that you cannot find out alone, such as how the device will be used, what the enclosure allows, and how much a second order would hurt. Ask about these things early. Expect the user to disagree with you sometimes, and take the objection seriously, because on the project behind this skill the user's objections were right most of the time.
 

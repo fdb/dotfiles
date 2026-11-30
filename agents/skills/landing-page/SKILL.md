@@ -37,7 +37,7 @@ Before writing any code, ask the user these questions directly in batches of 2-3
 - Need a contact form, or just a mailto link?
 - Mobile-first or desktop-first? (default: responsive, works everywhere)
 
-Skip questions where the answer is obvious from context. If the user already provided detailed content (like the LSAIR example), go straight to design questions.
+Skip questions where the answer is obvious from context. If the user already provided detailed content, go straight to design questions.
 
 ### 2. Design System
 
@@ -98,22 +98,17 @@ site-name/
 
 ### CSS Patterns
 
-**Always use CSS custom properties** for theming:
+Use CSS custom properties for theming. The names are the structure; the values come from the design system approved in step 2:
 
 ```css
 :root {
   /* Colors */
-  --bg: #FAF8F5;
-  --bg-alt: #F5F0EB;
-  --text: #1C1917;
-  --text-muted: #78716C;
-  --accent: #B45309;
-  --accent-hover: #D97706;
-  --border: #E7E5E4;
+  --bg: …; --bg-alt: …; --text: …; --text-muted: …;
+  --accent: …; --accent-hover: …; --border: …;
 
   /* Typography */
-  --font-body: 'DM Sans', system-ui, sans-serif;
-  --font-heading: 'Cormorant Garamond', Georgia, serif;
+  --font-body: …, system-ui, sans-serif;
+  --font-heading: …;
 
   /* Spacing scale */
   --space-xs: 8px; --space-sm: 16px; --space-md: 24px;
@@ -138,7 +133,7 @@ site-name/
 - Hero title: `clamp(2.8rem, 6.5vw, 5rem)` — fluid scaling
 - Section titles: `clamp(2rem, 4.5vw, 3.25rem)`
 - Body: `1rem` with `line-height: 1.7`
-- Labels: `0.7rem`, uppercase, `letter-spacing: 4px`
+- Labels: sized from the type scale. Tracked all-caps labels are a choice for a specific design; leave them out by default.
 
 **Layout:**
 - `.container` with `max-width` and horizontal padding
@@ -154,11 +149,12 @@ Fixed nav that transitions on scroll:
 
 ### Scroll Reveal
 
-Lightweight IntersectionObserver for fade-in animations:
+When the design calls for an entrance animation, use one orchestrated reveal instead of a fade on every section, and turn it off under `prefers-reduced-motion`:
 
 ```css
 .reveal { opacity: 0; transform: translateY(24px); transition: opacity .8s cubic-bezier(.16,1,.3,1), transform .8s cubic-bezier(.16,1,.3,1) }
 .reveal.visible { opacity: 1; transform: translateY(0) }
+@media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none } }
 ```
 
 ```js
@@ -217,7 +213,7 @@ Self-hosted woff2 is preferred for performance. Google Fonts via `<link>` is acc
 - [ ] Fixed nav with scroll-triggered style change
 - [ ] Mobile hamburger menu
 - [ ] Smooth scroll to sections
-- [ ] Scroll-reveal animations on content sections
+- [ ] Motion is deliberate: at most one orchestrated reveal, none under `prefers-reduced-motion`
 - [ ] Semantic HTML: `<nav>`, `<section>`, `<footer>`, `<h1>`-`<h4>` hierarchy
 - [ ] `<meta>` description for SEO
 - [ ] `lang` attribute on `<html>`
