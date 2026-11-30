@@ -1,20 +1,22 @@
 {
   "cleanupPeriodDays": 365,
-  "env": {
-    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
-  },
   "attribution": {
     "commit": "",
     "pr": "",
     "sessionUrl": false
   },
-  "permissions": {
-    "defaultMode": "auto"
+  "sandbox": {
+    "enabled": true
   },
-  "model": "opus",
-  "statusLine": {
-    "type": "command",
-    "command": "input=$(cat); cwd=$(echo \"$input\" | jq -r '.workspace.current_dir'); branch=$(git -C \"$cwd\" --no-optional-locks branch 2> /dev/null | sed -e '/^[^*]/d' -e 's/* \\(.*\\)/ (\\1)/'); printf \"\\033[01;28m%s\\033[00;32m%s\\033[0m\" \"$cwd\" \"$branch\""
+  "permissions": {
+    "defaultMode": "auto",
+    "deny": [
+      "Read(**/.env)",
+      "Read(~/.ssh/**)",
+      "Read(~/.aws/**)",
+      "Read(~/Library/Preferences/.wrangler/**)",
+      "Read(**/.dev.vars)"
+    ]
   },
   "enabledPlugins": {
     "frontend-design@claude-plugins-official": true,
@@ -32,17 +34,6 @@
         "source": "github",
         "repo": "anthropics/claude-plugins-community"
       }
-    },
-    "claude-plugins-official": {
-      "source": {
-        "source": "github",
-        "repo": "anthropics/claude-plugins-official"
-      }
-    }
-  },
-  "modelSettings": {
-    "claude-fable-5-1": {
-      "effortLevel": "medium"
     }
   },
   "tui": "fullscreen",
