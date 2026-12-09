@@ -25,11 +25,7 @@ setopt PROMPT_SUBST
 PROMPT='%~$(git_prompt_info) $ '
 
 # macOS-specific aliases
-alias ll='ls -FlaGt'
 alias tailscale="/Applications/Tailscale.app/Contents/MacOS/Tailscale"
-
-# Local LLM
-alias llama='llama-server -hf ggml-org/gpt-oss-20b-GGUF --ctx-size 0 --jinja -ub 2048 -b 2048 -ngl 99 -fa'
 
 # PATH additions
 export PATH=~/bin:~/.local/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/go/bin:$PATH

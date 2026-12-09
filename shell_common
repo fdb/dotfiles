@@ -3,13 +3,8 @@
 
 # Git aliases
 alias gs='git status'
-alias ga='git add'
-alias gaa='git add --all'
 alias gb='git branch'
-alias gco='git checkout'
 alias gc='git commit'
-alias gca='git commit --amend'
-alias gcm='git commit -m'
 # One-line graph log; show the committer name only when it is not me.
 function gl() {
   git log --color=always --graph --pretty=format:'%C(auto)%h%d %s%C(dim) (%cn)%C(reset)' "$@" \
@@ -17,8 +12,6 @@ function gl() {
     | less -RFX
 }
 alias gd='git diff'
-alias gdc='git diff --cached'
-alias gf='git fetch'
 # Sync with the remote: rebase local commits onto upstream, then push.
 # --autostash sets uncommitted changes aside during the rebase and restores them.
 # A branch without upstream skips the pull and gets one on its first push.
@@ -29,10 +22,6 @@ function gp() {
     git push -u "$@"
   fi
 }
-alias gss='git stash'
-alias gsp='git stash pop'
-# Delete merged branches. Skip the ones a worktree has checked out (marked "+").
-alias gdmb='git branch --merged | grep -Ev "(^[*+]|master|main|dev)" | xargs git branch -d'
 
 # Git plumbing primitives — shared between bash and zsh prompts.
 function git_current_branch() {
@@ -119,23 +108,8 @@ alias ccc='claude --dangerously-skip-permissions'
 # fragent against the LM Studio server on the 4090 (over Tailscale)
 alias fragent-4090='FRAGENT_URL=http://100.91.215.104:1234 fragent --yolo'
 
-# Directory navigation
-alias ..="cd .."
-alias ...="cd ../.."
-alias duh='du -h -d 1 | sort -h'
-
-# Rust aliases
-alias cr='cargo run'
-alias ct='cargo test'
-
 # Set terminal colors
 export TERM=xterm-256color
-
-# Cheat sheet lookup
-function cheat() { curl cheat.sh/$1; }
-
-# Navigate up N directories
-function up() { cd $(eval printf '../'%.0s {1..$1}); }
 
 # macOS: Navigate to Finder window
 if [[ "$OSTYPE" == darwin* ]]; then
