@@ -17,10 +17,15 @@ git_prompt_info() {
   fi
 }
 setopt PROMPT_SUBST
+
+# Coding agents write bash. In their shells, pass an unmatched glob through
+# as a literal word, as bash does, so `grep --include=*.ts` and `rm -f *.tmp`
+# with no matches still run. Interactive shells keep zsh's error.
+[[ -n $CLAUDECODE ]] && setopt NO_NOMATCH
 PROMPT='%~$(git_prompt_info) $ '
 
 # macOS-specific aliases
-alias ll='exa -Fla --sort newest --git'
+alias ll='ls -FlaGt'
 alias tailscale="/Applications/Tailscale.app/Contents/MacOS/Tailscale"
 
 # Local LLM

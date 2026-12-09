@@ -1,0 +1,8 @@
+#!/bin/sh
+# Run the GNU timeout(1). macOS has none; Homebrew's coreutils installs it as gtimeout.
+# No cd: a wrapper must run the command in the caller's directory.
+for t in /usr/bin/timeout /opt/homebrew/bin/gtimeout /usr/local/bin/gtimeout; do
+  [ -x "$t" ] && exec "$t" "$@"
+done
+echo "timeout: not installed; run: brew install coreutils" >&2
+exit 127
