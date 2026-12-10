@@ -5,27 +5,15 @@
     "pr": "",
     "sessionUrl": false
   },
-  "sandbox": {
-    "enabled": true,
-    "filesystem": {
-      "allowRead": ["~/.ssh/config", "~/.ssh/known_hosts"]
-    },
-    "network": {
-      "allowLocalBinding": true,
-      "allowUnixSockets": [
-        "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
-      ]
-    }
-  },
   "permissions": {
-    "defaultMode": "auto",
     "deny": [
       "Read(**/.env)",
       "Read(~/.ssh/id_*)",
       "Read(~/.aws/**)",
       "Read(~/Library/Preferences/.wrangler/**)",
       "Read(**/.dev.vars)"
-    ]
+    ],
+    "defaultMode": "auto"
   },
   "enabledPlugins": {
     "frontend-design@claude-plugins-official": true,
@@ -45,6 +33,22 @@
       }
     }
   },
+  "sandbox": {
+    "enabled": true,
+    "excludedCommands": ["git push *"],
+    "network": {
+      "allowUnixSockets": [
+        "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+      ],
+      "allowLocalBinding": true
+    },
+    "filesystem": {
+      "allowRead": [
+        "~/.ssh/config",
+        "~/.ssh/known_hosts"
+      ]
+    }
+  },
   "tui": "fullscreen",
   "voice": {
     "enabled": true
@@ -55,5 +59,6 @@
   "switchModelsOnFlag": false,
   "inputNeededNotifEnabled": true,
   "agentPushNotifEnabled": true,
-  "skipAutoPermissionPrompt": true
+  "skipAutoPermissionPrompt": true,
+  "model": "fable"
 }
