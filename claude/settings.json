@@ -6,13 +6,22 @@
     "sessionUrl": false
   },
   "sandbox": {
-    "enabled": true
+    "enabled": true,
+    "filesystem": {
+      "allowRead": ["~/.ssh/config", "~/.ssh/known_hosts"]
+    },
+    "network": {
+      "allowLocalBinding": true,
+      "allowUnixSockets": [
+        "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+      ]
+    }
   },
   "permissions": {
     "defaultMode": "auto",
     "deny": [
       "Read(**/.env)",
-      "Read(~/.ssh/**)",
+      "Read(~/.ssh/id_*)",
       "Read(~/.aws/**)",
       "Read(~/Library/Preferences/.wrangler/**)",
       "Read(**/.dev.vars)"
