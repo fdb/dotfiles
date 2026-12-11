@@ -44,11 +44,16 @@
         "source": "github",
         "repo": "anthropics/claude-plugins-community"
       }
+    },
+    "claude-plugins-official": {
+      "source": {
+        "source": "github",
+        "repo": "anthropics/claude-plugins-official"
+      }
     }
   },
   "sandbox": {
     "enabled": true,
-    "excludedCommands": ["git push *"],
     "network": {
       "allowUnixSockets": [
         "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
@@ -60,7 +65,10 @@
         "~/.ssh/config",
         "~/.ssh/known_hosts"
       ]
-    }
+    },
+    "excludedCommands": [
+      "git push *"
+    ]
   },
   "tui": "fullscreen",
   "voice": {
