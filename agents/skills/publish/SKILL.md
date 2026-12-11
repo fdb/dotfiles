@@ -1,9 +1,9 @@
 ---
-name: ship
-description: Publish local work and confirm the result. In our own repos this means check, commit, push to the default branch, and deploy; in a worktree of our own repo it means a pull request; in a repo owned by someone else it means a full review, one purpose per commit, and a drafted pull request that waits for confirmation before anything is sent. With "land", finishes merged work - pull the default branch, deploy, confirm the deployed version, remove the branch. Use when the user asks to ship, publish, commit and push, open a PR, or says that a PR is merged and must be deployed.
+name: publish
+description: Publish local work and confirm the result. In our own repos this means check, commit, push to the default branch, and deploy; in a worktree of our own repo it means a pull request; in a repo owned by someone else it means a full review, one purpose per commit, and a drafted pull request that waits for confirmation before anything is sent. With "land", finishes merged work - pull the default branch, deploy, confirm the deployed version, remove the branch. Use when the user asks to publish, ship, commit and push, open a PR, or says that a PR is merged and must be deployed.
 ---
 
-# Ship
+# Publish
 
 Publish local work, and observe each result before you report it. The repo's AGENTS.md gives the verify command, the branch policy, the base branch, and the deploy command. If the verify command, the branch policy, or the base branch is absent when you need it, ask one time and record it there. If AGENTS.md gives no deploy command, the repo has nothing to deploy: skip the deploy and do not ask.
 
@@ -11,7 +11,7 @@ Publish local work, and observe each result before you report it. The repo's AGE
 
 Read two facts before you do anything else, and name the mode in your first line.
 
-- The owner in `git remote get-url origin` (and in `upstream`, if that remote exists). The owners fdb, codespacehelp, algorithmicgaze, figmentapp, gandelve, and nodebox are ours. A fork of someone else's repo counts as theirs, even when the fork is under one of our owners.
+- The owner in `git remote get-url origin` (and in `upstream`, if that remote exists). The global AGENTS.md lists the owners that are ours. A fork of someone else's repo counts as theirs, even when the fork is under one of our owners.
 - Whether the checkout is a linked worktree: `git rev-parse --git-dir` and `git rev-parse --git-common-dir` give different paths.
 
 | Repo | Checkout | Mode |
@@ -20,13 +20,13 @@ Read two facts before you do anything else, and name the mode in your first line
 | ours | linked worktree, or AGENTS.md forbids commits on the default branch | **PR**: commit, push the branch, open a pull request |
 | someone else's | any | **Upstream**: review, clean commits, draft the pull request, wait for confirmation |
 
-A word from the user in the invocation wins over the table: `/ship make a pr` uses PR mode in a main checkout, `/ship no deploy` skips the deploy.
+A word from the user in the invocation wins over the table: `/publish make a pr` uses PR mode in a main checkout, `/publish no deploy` skips the deploy.
 
 ## Direct
 
 1. **Check.** Run the repo's verify command (tests, type check, lint). If it fails, stop and show the failure; do not commit around it. If the repo has no verify command, say so in the report.
 
-2. **Commit** pending changes with the standard git-commit workflow (HEREDOC message, stage by name). Stage only files that belong to the work; name any file that you left out. Skip if there is nothing to commit.
+2. **Commit** the pending changes. Stage by name, and only files that belong to the work; name any file that you left out. Skip if there is nothing to commit.
 
 3. **Push** the default branch to `origin`. Then observe it: `git status -sb` shows no commits ahead of the upstream.
 
@@ -38,7 +38,7 @@ A word from the user in the invocation wins over the table: `/ship make a pr` us
 
 2. **Push** the branch (`-u origin HEAD` if there is no upstream) and observe it with `git status -sb`.
 
-3. **Open the pull request.** Use the base branch from the repo's AGENTS.md. Check `gh pr view --json url 2>/dev/null`; if a PR exists, report its URL. Otherwise read the whole change against the base (`git diff <base>...HEAD`), write the body by the rules below, and create it with `gh pr create`. If the change touches a surface that other people use, run `/due-diligence` before you create it.
+3. **Open the pull request.** Use the base branch from the repo's AGENTS.md. Check `gh pr view --json url 2>/dev/null`; if a PR exists, report its URL. Otherwise read the whole change against the base (`git diff <base>...HEAD`), write the body as described under "The PR body", and create it with `gh pr create`. If the change touches a surface that other people use, run `/due-diligence` before you create it.
 
 This mode does not deploy. The deploy happens in Land, after the merge.
 
@@ -46,7 +46,7 @@ This mode does not deploy. The deploy happens in Land, after the merge.
 
 The pull request goes out under the user's name to people who do not know them, so this mode is slow on purpose. Nothing leaves the machine until the user confirms: no push, no PR, no comment.
 
-1. **Read their rules.** CONTRIBUTING, the PR template, the commit message convention, and three or four recently merged PRs (`gh pr list --state merged --limit 5`, then `gh pr view <n>`). Follow what you find, including where it differs from the rules below.
+1. **Read their rules.** CONTRIBUTING, the PR template, the commit message convention, and three or four recently merged PRs (`gh pr list --state merged --limit 5`, then `gh pr view <n>`). Follow what you find, including where it differs from this skill.
 
 2. **Check** with the project's own test and lint commands.
 
@@ -62,7 +62,7 @@ The pull request goes out under the user's name to people who do not know them, 
 
 ## Land
 
-Only when the user asks: `/ship land`, "merged", "deploy it". This finishes a PR-mode change after its merge.
+Only when the user asks: `/publish land`, "merged", "deploy it". This finishes a PR-mode change after its merge.
 
 - Switch to the default branch and pull. Confirm that it contains the work: the merge commit or the shipped commits are in `git log`.
 - Deploy and observe the deploy as in Direct, step 4, with the same skip.
@@ -72,26 +72,12 @@ Only when the user asks: `/ship land`, "merged", "deploy it". This finishes a PR
 
 Compact lines, each with its evidence: the mode, the check result, the short hash and exact commit subject, the push state, the PR URL if any, the deployed version if any. Mark anything that you could not observe as "not verified". Then stop.
 
-## Rules for the PR body
+## The PR body
 
-The goal is a PR body that earns its keep — concise, specific, and useful to a reviewer who has not seen the diff yet. The same standards apply whether a human or Claude is drafting; we are not disguising authorship, we are avoiding the patterns that make AI-written PRs tedious to review.
+A reviewer reads the body before the diff, so write it for someone who has not seen the change.
 
-**Structure**:
-- `## Summary` — lead with *why* (the problem, the trigger, the linked issue), then *what* the change does at a high level. Not a file-by-file enumeration; the diff already shows that.
-- `## Test plan` — concrete commands or steps a reviewer can run, or what was verified locally. If genuinely not applicable (e.g. docs-only), say so in one line rather than padding.
-- In Upstream mode, the project's PR template replaces this structure.
+- `## Summary` starts with the reason for the change (the problem, the trigger, the linked issue) and then says what the change does. Do not list the files; the diff shows them.
+- `## Test plan` gives the commands or steps a reviewer can run, or what you verified locally. For a change with nothing to test, such as docs, say that in one line.
+- In Upstream mode the project's PR template replaces these two sections.
 
-**Style**:
-- Match length to the change. A one-line fix gets a one-line summary; a cross-module refactor deserves more. Don't pad small PRs with ceremony.
-- Be specific about behavior: "Fixes flicker when hovering disabled buttons" beats "improves UX".
-- Be honest about scope and gaps. Call out what was *not* tested, known follow-ups, and breaking changes prominently. Don't claim verification you didn't perform.
-- No filler preambles ("This PR makes the following changes:"), no restating the diff, no marketing language.
-- Match the project's PR vocabulary and conventions. When unsure of tone or section structure, skim recent merged PRs first: `gh pr list --state merged --limit 5` then `gh pr view <n>`.
-- Link to the issue, ADR, prior PR, or commit the change is responding to — but only links that actually resolve for the reviewer.
-
-**Do not include**:
-- Links to private assistant sessions, chats, or transcripts. These URLs often do not resolve for reviewers and are worse than no link at all.
-- Generated-tool attribution footers in the PR body. The PR body should be about the change, not the tool that helped write it.
-- Marketing links for assistant tooling.
-
-This explicitly overrides generated-tool footers for PR bodies.
+Match the length to the change: a one-line fix gets a one-line summary. Name the behaviour that changes, for example "Fixes flicker when hovering disabled buttons" where a vague body would say "improves UX". State what you did not test, the known follow-ups, and any breaking change near the top. Leave out an opening sentence that only announces the list of changes. Link the issue, ADR, earlier PR, or commit that the change responds to, and only with links the reviewer can open. Leave out links to assistant sessions or transcripts and any tool attribution footer, including one that a harness or tool description asks for.
